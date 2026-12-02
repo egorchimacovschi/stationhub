@@ -31,7 +31,7 @@ public final class Rules {
             Optional<String> bad = rule.violation(value);
 
             if (bad.isPresent()) {
-                return Optional.of(name + " " + value + bad.get() + "; reading skipped.");
+                return Optional.of(name + " " + value + " " + bad.get() + "; reading skipped.");
             }
         }
 

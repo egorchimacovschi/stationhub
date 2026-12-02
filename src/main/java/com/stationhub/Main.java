@@ -1,6 +1,7 @@
 package  com.stationhub;
 
 import com.stationhub.app.Engine;
+import com.stationhub.exception.InvalidInputException;
 import java.nio.file.Path;
 
 public final class Main {
@@ -14,6 +15,11 @@ public final class Main {
             System.exit(1);
         }
 
-        new Engine().run(Path.of(args[0]), Path.of(args[1]));
+        try {
+            new Engine().run(Path.of(args[0]), Path.of(args[1]));
+        } catch (InvalidInputException e) {
+            System.err.println(e.getMessage());
+            System.exit(1);
+        }
     }
 }

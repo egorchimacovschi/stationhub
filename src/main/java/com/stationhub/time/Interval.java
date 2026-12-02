@@ -35,7 +35,7 @@ public record Interval(int slot) {
     }
 
     public static Interval containing(LocalTime time) {
-        return new Interval((time.getHour() * 60 + time.getMinute()) / MINUTES_PER_SLOT);
+        return new Interval((time.getHour() * 60 + time.getMinute()) / MINUTES_PER_SLOT + 1);
     }
 
     public LocalTime start() {

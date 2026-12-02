@@ -13,6 +13,7 @@ import com.stationhub.response.QueryMissing;
 import com.stationhub.response.QueryOk;
 import com.stationhub.time.Interval;
 import java.time.LocalDateTime;
+import java.time.format.DateTimeParseException;
 import java.util.List;
 import java.util.Optional;
 
@@ -43,8 +44,14 @@ public class QueryCommand extends AbstractCommand {
         List<Reading> found;
 
         if (payload.target() == null) {
+            if (payload.from() == null || payload.to() == null) {
+                throw new InvalidInputException("query needs target or both from and to");
+            }
             from = payload.from();
             to = payload.to();
+            if (from.isAfter(to)) {
+                throw new InvalidInputException("query from must not be after to");
+            }
             found = context.store().range(type, from, to);
         } else if ("LATEST".equals(payload.target())) {
             Optional<Reading> latest = context.store().latest(type);
@@ -52,7 +59,12 @@ public class QueryCommand extends AbstractCommand {
             to = latest.map(Reading::endTime).orElse(timestamp());
             found = latest.map(List::of).orElse(List.of());
         } else {
-            LocalDateTime target = LocalDateTime.parse(payload.target());
+            LocalDateTime target;
+            try {
+                target = LocalDateTime.parse(payload.target());
+            } catch (DateTimeParseException e) {
+                throw new InvalidInputException("Invalid query target: " + payload.target());
+            }
             Interval interval = Interval.containing(target.toLocalTime());
             from = target.toLocalDate().atTime(interval.start());
             to = from.plusMinutes(Interval.MINUTES_PER_SLOT);

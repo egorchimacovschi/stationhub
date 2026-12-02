@@ -22,7 +22,7 @@ public enum DataType {
 
     public void requireReadableBy(ClientTier tier) {
         if (proOnly && tier != ClientTier.PRO) {
-            throw new AccessDeniedException("Access denied: " + name() + " required a PRO plani.");
+            throw new AccessDeniedException("Access denied: " + name() + " requires a PRO plan.");
         }
     }
 }
