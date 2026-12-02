@@ -1,5 +1,7 @@
 # StationHub
 
+[![CI](https://github.com/egorchimacovschi/stationhub/actions/workflows/ci.yml/badge.svg)](https://github.com/egorchimacovschi/stationhub/actions/workflows/ci.yml)
+
 Simulated weather-station telemetry hub in plain Java: timed ingestion, self-validating readings, retroactive corrections and tiered queries. No frameworks, only the JDK and the Jackson JSON library.
 
 ## What it does
@@ -137,7 +139,7 @@ src/main/java/com/stationhub/
   io/         JsonIO, TimeFormats
   exception/  InvalidInputException, AccessDeniedException
 src/test/java/...   unit tests + a scenario test
-docs/               ARCHITECTURE.md, TUTORIAL.md, samples/
+docs/               ARCHITECTURE.md, samples/
 ```
 
 ## Tests
@@ -146,15 +148,28 @@ docs/               ARCHITECTURE.md, TUTORIAL.md, samples/
 mvn test
 ```
 
-- `IntervalTest`, `ReadingValidationTest`, `InMemoryReadingStoreTest`: unit tests with boundary values.
-- `ScenarioTest`: runs the engine on `docs/samples/basic.input.json` and compares with `basic.expected.json`.
+- `IntervalTest`: all 48 slots, day boundaries, parse errors and round-trips.
+- `RulesTest`, `DataTypeTest`: exact message formats and PRO-plan denial.
+- `ReadingValidationTest`: every stream, boundary and just-outside values, missing fields, first-failure order, and the AIR_QUALITY jump/previous-day rules.
+- `InMemoryReadingStoreTest`: save, slot replacement, find, range (including midnight), latest and previousValid.
+- `QueryCommandTest`, `CommandBehaviorTest`: query input validation, feed-gated publish, always-on correct, file order, and tiered access.
+- `ScenarioTest`: runs the engine on `docs/samples/basic.input.json` and compares the parsed JSON tree with `basic.expected.json`.
+
+CI runs `mvn -B clean verify` on pushes and pull requests.
+
+## Known limitations
+
+- All state lives in memory; nothing is persisted between runs.
+- The whole input is read and the whole output is written in one shot, with no streaming.
+- Timestamps are zone-less `LocalDateTime` values and are serialized with minute precision.
+- Unknown JSON properties are silently ignored.
+- There is no real network feed or authentication; commands are replayed from the input file.
 
 ## Roadmap
 
-- [ ] Intervals, enums, rules
-- [ ] Reading hierarchy, daily log, store
-- [ ] Responses, clock, commands
-- [ ] JSON in/out, engine, scenario test
-- [ ] Stretch goals (see `docs/TUTORIAL.md`)
+- [x] Intervals, enums, rules
+- [x] Reading hierarchy, daily log, store
+- [x] Responses, clock, commands
+- [x] JSON in/out, engine, scenario test
 
 
